@@ -6,7 +6,7 @@ from pathlib import Path
 
 DEFAULT_BASE_URL = "http://testfarm-ncy.pdgm.com"
 DEFAULT_BRANCH = "trunk"
-DEFAULT_DAYS = 90
+DEFAULT_DAYS = 14
 DEFAULT_REQUEST_DELAY = 0.5
 DEFAULT_CACHE_TTL = 6 * 3600
 FLAKY_THRESHOLD = 7.0

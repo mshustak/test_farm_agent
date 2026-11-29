@@ -86,7 +86,7 @@ uv run tf-agent <command> [options]
 | `--format text\|json\|md` | `text` | Output format |
 | `--out PATH` | stdout | Write to a file, or to a directory (a file name is generated) |
 | `--branch NAME` | `trunk` | Product branch |
-| `--days N` | `90` | History window for `status` / `history` / `onset` / `overview` / `powerbi` |
+| `--days N` | `14` | History window for `status` / `history` / `onset` / `overview` / `powerbi` |
 | `--headed` | off | Show the browser window during login |
 | `--profile-dir PATH` | `chrome_profile` | Persistent browser profile directory |
 | `--credentials-id ID` | none | Also read credentials from `<ID>_USR` / `<ID>_PSW` environment variables |

@@ -18,7 +18,7 @@ Run each command on its own without `;`, `&&`, pipes or `cd`. `tf-reference` is 
 - Run timeline: `uv run tf-agent history EPOSTESTS-<n> --format json [--failures-only] [--platform win|linux] [--limit N]`
 - Failure onset / blinking: `uv run tf-agent onset EPOSTESTS-<n> --format json [--classify 5]`
 - One run in detail: `uv run tf-agent run <t_id> --format json` or `uv run tf-agent run --task EPOSTESTS-<n> --format json`
-- All tests in a branch, latest vs previous status: `uv run tf-agent overview --branch trunk --days 90 --format json` (use `--branch V15.2` or another environment as requested). This includes EPOSTESTS that ran in the window, separately by site and JIRA platform; a missing previous run means no earlier run was found within that window.
+- All tests in a branch, latest vs previous status: `uv run tf-agent overview --branch trunk --days 14 --format json` (use `--branch V15.2` or another environment as requested). This includes EPOSTESTS that ran in the window, separately by site and JIRA platform; a missing previous run means no earlier run was found within that window.
 - Power BI export: `uv run tf-agent powerbi --branch trunk --days 2 --out output/powerbi --refresh`; this writes flat `runs.csv` and `status_changes.csv` files plus SQLite state for daily/weekly scheduled collection. Use `--dry-run` to fetch and normalize without changing state.
 - EPOS reference changes: invoke the `reference-management` skill. It previews `rename`, `maturity`, or `promote` operations; perform one only after the user explicitly approves the exact plan.
 - Tests of a group: `uv run tf-agent group <GROUP> [--status all|passed|failed] [--details] [--error-lines N] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--platform linux|windows] [--site Israel --site Pau]`
@@ -26,7 +26,7 @@ Run each command on its own without `;`, `&&`, pipes or `cd`. `tf-reference` is 
   - "Which tests failed in group X": `uv run tf-agent group X --status failed --details`. This adds the status code, reason, failing step, run link and the last N error lines (default 5) for every failing run. Do not call `run` per test afterwards.
   - "Which tests passed in group X": `uv run tf-agent group X --status passed`.
   - Use `--refresh` when the user asks for the latest results.
-- Shared options: `--days N` (default 90), `--branch NAME` (default trunk), `--refresh` (bypass the 6 h cache).
+- Shared options: `--days N` (default 14), `--branch NAME` (default trunk), `--refresh` (bypass the 6 h cache).
 - Markdown report file: add `--format md --out output/`.
 
 ## Exit codes
