@@ -1,0 +1,26 @@
+{
+  "servers": {
+    "azure-devops-EP_CONNECT": {
+      "type": "http",
+      "url": "https://mcp.dev.azure.com/pdgm",
+      "headers": {
+        "X-MCP-Toolsets": "work,wit"
+      }
+    },
+      "azure-devops-SAF": {
+      "type": "http",
+      "url": "https://mcp.dev.azure.com/aspentechnology",
+      "headers": {
+        "X-MCP-Toolsets": "work,wit"
+      }
+    },
+    "azure-devops-aspentechnology": {
+      "type": "http",
+      "url": "https://mcp.dev.azure.com/aspentech-alm",
+      "headers": {
+        "X-MCP-Toolsets": "work,wit"
+      }
+    }
+  },
+  "inputs": []
+}

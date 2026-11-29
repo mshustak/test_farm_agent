@@ -1,0 +1,6 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^uv run tf-agent( |$)/": true,
+        "/^uv run tf-reference( |$)/": false
+    },
+}

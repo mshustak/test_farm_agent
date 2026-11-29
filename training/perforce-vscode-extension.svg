@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="190" viewBox="0 0 900 190" role="img" aria-labelledby="title description">
+  <title id="title">Perforce for VS Code extension listing</title>
+  <desc id="description">Reference illustration of the Perforce for VS Code extension by mjcrouch, enabled in a remote SSH environment.</desc>
+  <rect width="900" height="190" fill="#ffffff"/>
+  <circle cx="76" cy="78" r="53" fill="#1769d2" stroke="#18354e" stroke-width="2"/>
+  <text x="48" y="96" fill="#d71920" font-family="Arial, sans-serif" font-size="52" font-weight="700">P4</text>
+  <text x="97" y="77" fill="#101820" font-family="Arial, sans-serif" font-size="17" font-weight="700">k</text>
+  <circle cx="125" cy="126" r="18" fill="#00a4df"/>
+  <path d="M121 116l10 10-10 10" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <text x="155" y="48" fill="#4c4c4c" font-family="Arial, sans-serif" font-size="25">Perforce for VS Code</text>
+  <text x="155" y="76" fill="#45617d" font-family="Arial, sans-serif" font-size="15">mjcrouch</text>
+  <text x="265" y="76" fill="#567085" font-family="Arial, sans-serif" font-size="14">◉ 167,036</text>
+  <text x="370" y="76" fill="#e57b22" font-family="Arial, sans-serif" font-size="17">★★★★★</text>
+  <text x="440" y="76" fill="#567085" font-family="Arial, sans-serif" font-size="13">(14)</text>
+  <text x="155" y="103" fill="#536a7c" font-family="Arial, sans-serif" font-size="14">(2020 Fork) Perforce integration with VS Code's SCM features</text>
+  <rect x="155" y="119" width="85" height="28" rx="4" fill="#f5f5f5" stroke="#c5c5c5"/>
+  <text x="169" y="138" fill="#454545" font-family="Arial, sans-serif" font-size="13">Disable</text>
+  <path d="M225 130l5 5 5-5" fill="none" stroke="#555555" stroke-width="1.5"/>
+  <rect x="246" y="119" width="91" height="28" rx="4" fill="#f5f5f5" stroke="#c5c5c5"/>
+  <text x="256" y="138" fill="#454545" font-family="Arial, sans-serif" font-size="13">Uninstall</text>
+  <path d="M320 130l5 5 5-5" fill="none" stroke="#555555" stroke-width="1.5"/>
+  <rect x="350" y="126" width="14" height="14" fill="#ffffff" stroke="#777777"/>
+  <path d="M353 133l3 3 6-7" fill="none" stroke="#222222" stroke-width="1.5"/>
+  <text x="371" y="138" fill="#454545" font-family="Arial, sans-serif" font-size="13">Auto Update</text>
+  <text x="155" y="171" fill="#5b6870" font-family="Arial, sans-serif" font-size="13">Extension is enabled on SSH: &lt;host&gt;</text>
+</svg>

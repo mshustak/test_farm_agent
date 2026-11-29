@@ -1,0 +1,33 @@
+[project]
+name = "tf-agent"
+version = "0.1.0"
+description = "TestFarm status agent for EPOSTESTS-# tasks"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "playwright>=1.65.2",
+]
+
+[project.scripts]
+tf-agent = "tf_agent.cli:main"
+tf-reference = "tf_agent.reference_cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9.18,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.5",
+]
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["reference"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
