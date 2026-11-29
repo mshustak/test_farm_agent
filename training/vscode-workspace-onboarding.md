@@ -46,6 +46,7 @@ See also [Copilot basics](#copilot-basics), [troubleshooting](#troubleshooting),
 ## 1. Prerequisites
 
 - Access to the TestFarm agent Git repository.
+- Git command-line client installed and available in the terminal (`git --version`). If it is missing, install Git using your organization's approved method.
 - <span style="color: #0078d4;">SSH access to your personal Linux machine, and VS Code with the Remote - SSH extension and access to the extensions required by your organization. Connect to your machine using <strong>Remote-SSH: Connect to Host</strong> before starting.</span>
 - Python 3.12 or newer and `uv` for running the agent.
 - Access to the EPOS Perforce server and a configured Perforce workspace/client.
@@ -65,7 +66,7 @@ If you do not have a local clone, choose where you want the repository stored. C
 
 ```tcsh
 mkdir -p <your path>
-git clone <test-farm-agent-repository-url> <your path>/test_farm_agent
+git clone https://github.com/mshustak/test_farm_agent <your path>/test_farm_agent
 cd <your path>/test_farm_agent
 ```
 
@@ -79,6 +80,15 @@ git pull --ff-only
 ```
 
 `--ff-only` prevents Git from creating an unexpected merge commit. If the working tree has changes, review or preserve them before pulling; do not discard them as part of setup.
+
+Git does not need an author identity to clone or pull, but it does need one to create commits. Before your first commit, configure your name and email if Git asks you to:
+
+```tcsh
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+Replace the example values with your name and an email associated with your GitHub account. For privacy, you can use the GitHub-provided `noreply` address. These `--global` settings apply to all repositories for your account; omit `--global` to configure the identity only for this clone.
 
 ## 3. Open the project in VS Code
 
@@ -125,9 +135,9 @@ uv run playwright install chromium
 
 In VS Code, select the project environment (`.venv`) as the Python interpreter if it is not selected automatically.
 
-## 5. Add TestSuite files to your workspace
+## 5. Add TestSuite and optional directories to your workspace
 
-The TestFarm agent repository is Git-managed. Add the local Perforce TestSuite folder as a separate workspace folder:
+The TestFarm agent repository is managed by Git. Add the local Perforce TestSuite folder as a separate workspace folder, and add any other directories you need if useful:
 
 1. Make sure your Perforce workspace/client is configured and synced by your team's normal process.
 2. In VS Code, choose **File > Add Folder to Workspace** and select:
@@ -142,7 +152,15 @@ The TestFarm agent repository is Git-managed. Add the local Perforce TestSuite f
 
 TestFarm reports TestSuite paths such as `tests/EposApp/GeoDepth/Tomography/EPOSTESTS-2421/EPOSTESTS-2421.test`. These are paths within the Perforce checkout. Add the `TestSuits` folder once rather than adding individual test directories.
 
-Do not add large, unrelated parent directories. Workspace folders are independent roots; adding a folder does not convert it to Git or Perforce, nor does it sync files.
+In source control, Git manages the TestFarm agent repository, while the Perforce extension manages the TestSuite and any other added directories that are part of your configured Perforce client. Workspace folders are independent roots; adding a folder does not change its source control or sync its files. Do not add large, unrelated parent directories.
+
+**Git source control for the TestFarm agent repository:**
+
+<img src="source-git.png" alt="VS Code Source Control showing the TestFarm agent Git repository and its pending change" width="360" />
+
+**Perforce source control for the additional project directory:**
+
+<img src="source-perforce.png" alt="VS Code Source Control showing Perforce changelists for the project directory" width="360" />
 
 ## 6. Configure the Perforce extension
 
@@ -159,14 +177,15 @@ Make sure all three values are present. `P4CLIENT` must identify a client whose 
 These environment variables should normally be enough for the extension to connect. If they are present but the extension does not detect the connection, reconnect the VS Code SSH window so its extension host reloads the environment. If it still does not connect, set the values in the extension's settings:
 
 1. Open VS Code Settings and search for `@ext:mjcrouch.perforce`.
-2. Set **Perforce: User**, **Perforce: Port**, and **Perforce: Client** to the same values as `P4USER`, `P4PORT`, and `P4CLIENT`.
+2. Set **Perforce: User**, **Perforce: Port**, and **Perforce: Client** to the same values as `P4USER`, `P4PORT`, and `P4CLIENT`. Set **Perforce: Command** to `/users/gdadmin/trunk/project/src/gdscripts/trunk/p4`.
 3. Use Workspace settings for a project-specific client, rather than adding these values to the tracked `test_farm_agent/.vscode/settings.json`. The corresponding JSON setting names are:
 
 	 ```json
 	 {
 		 "perforce.user": "<your-perforce-user>",
 		 "perforce.port": "<your-perforce-server-and-port>",
-		 "perforce.client": "<your-perforce-client-name>"
+		 "perforce.client": "<your-perforce-client-name>",
+		 "perforce.command": "/users/gdadmin/trunk/project/src/gdscripts/trunk/p4"
 	 }
 	 ```
 
@@ -246,13 +265,20 @@ Use these historical snapshots for discussion if a live service or login is unav
 
 Only do this if you need to query live TestFarm results. The agent uses your own TestFarm account and saves its browser session under `chrome_profile/` in the repository.
 
-On a machine with a graphical session:
+In VS Code connected to the Linux host with Remote-SSH, open **Terminal > New Terminal**. This integrated terminal runs on the remote host. Change to the cloned repository root if needed, then run:
+
+```tcsh
+cd /path/to/test_farm_agent
+uv run tf-agent login
+```
+
+If the remote host has a working graphical display, you can explicitly request the browser window with:
 
 ```tcsh
 uv run tf-agent login --headed
 ```
 
-On a headless machine, follow the credential procedure in the project README. Do not paste credentials into chat, commit them, or share the `chrome_profile/` directory. It contains an authenticated session.
+Replace `/path/to/test_farm_agent` with the directory where you cloned the repository. `uv run` finds the project's environment and runs the CLI there. The login opens the TestFarm page in a browser on the remote host; complete the login in that window. This requires a graphical display on the host. For Remote-SSH without a graphical session, a hidden terminal username/password prompt followed by headless browser login is planned but not implemented yet. Until then, use the credential procedure in the project README. Do not paste credentials into chat, commit them, or share `chrome_profile/`; it contains the authenticated session.
 
 You can make a simple read-only query after login:
 

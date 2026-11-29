@@ -13,7 +13,7 @@ The repository includes:
 
 ```tcsh
 # Install uv if it is not available: https://docs.astral.sh/uv/getting-started/installation/
-git clone <repo-url> test_farm_agent
+git clone https://github.com/mshustak/test_farm_agent test_farm_agent
 cd test_farm_agent
 uv sync                              # creates .venv with the locked dependencies
 uv run playwright install chromium   # browser used to keep the TestFarm login session
