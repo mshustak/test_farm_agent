@@ -272,13 +272,13 @@ cd /path/to/test_farm_agent
 uv run tf-agent login
 ```
 
-If the remote host has a working graphical display, you can explicitly request the browser window with:
+If the remote host has a working graphical display and you want to enter credentials in the browser, explicitly request the browser window with:
 
 ```tcsh
 uv run tf-agent login --headed
 ```
 
-Replace `/path/to/test_farm_agent` with the directory where you cloned the repository. `uv run` finds the project's environment and runs the CLI there. The login opens the TestFarm page in a browser on the remote host; complete the login in that window. This requires a graphical display on the host. For Remote-SSH without a graphical session, a hidden terminal username/password prompt followed by headless browser login is planned but not implemented yet. Until then, use the credential procedure in the project README. Do not paste credentials into chat, commit them, or share `chrome_profile/`; it contains the authenticated session.
+Replace `/path/to/test_farm_agent` with the directory where you cloned the repository. `uv run` finds the project's environment and runs the CLI there. Without `--headed`, the CLI checks the saved session and, if needed, prompts for your username and hidden password before completing login in a headless browser. This works over Remote-SSH without an X server. Do not paste credentials into chat, commit them, or share `chrome_profile/`; it contains the authenticated session.
 
 You can make a simple read-only query after login:
 

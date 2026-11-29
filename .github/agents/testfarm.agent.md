@@ -31,7 +31,7 @@ Run each command on its own without `;`, `&&`, pipes or `cd`. `tf-reference` is 
 
 ## Exit codes
 - `2`: invalid id. Tell the user only EPOSTESTS-# is supported.
-- `3`: not authenticated. Ask the user to run `uv run tf-agent login --headed` in a terminal, or to set `TF_USERNAME`/`TF_PASSWORD`. Never ask for or echo passwords.
+- `3`: not authenticated. Ask the user to run `uv run tf-agent login` in an interactive terminal; the CLI prompts for a username and hidden password. Never ask for or echo passwords in chat. For a graphical session, `uv run tf-agent login --headed` supports manual browser login.
 - `1`: the task or run could not be resolved.
 
 ## Reporting

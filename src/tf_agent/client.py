@@ -1,5 +1,6 @@
 """Authenticated, throttled, cached TestFarm HTTP client (Playwright session)."""
 
+import getpass
 import hashlib
 import json
 import time
@@ -124,33 +125,46 @@ class TestFarmClient:
         user, password = self.s.credentials()
         if not (user and password):
             raise NotAuthenticated(
-                "not authenticated to TestFarm; run `tf-agent login --headed` once, "
-                "or set TF_USERNAME/TF_PASSWORD")
+                "not authenticated to TestFarm; run `uv run tf-agent login` from an "
+                "interactive terminal, or supply TF_USERNAME/TF_PASSWORD")
         self._submit_credentials(user, password)
         self._page.goto(url, wait_until="domcontentloaded", timeout=NAV_TIMEOUT)
         if self._is_login_page():
-            raise NotAuthenticated("TestFarm login failed; check TF_USERNAME/TF_PASSWORD")
+            raise NotAuthenticated("TestFarm login failed; check the supplied credentials")
 
     def login(self) -> str:
         """Log in (credentials or interactive) and persist the session in the profile."""
         user, password = self.s.credentials()
-        self._launch(headless=not (self.s.headed or not (user and password)))
+        self._launch(headless=not self.s.headed)
         try:
             self._page.goto(self.s.base_url + "/", wait_until="domcontentloaded",
                             timeout=NAV_TIMEOUT)
             if not self._is_login_page():
                 return "Already logged in; the saved session is still valid."
-            if user and password:
-                self._submit_credentials(user, password)
-                if self._is_login_page():
-                    raise NotAuthenticated("TestFarm login failed; check TF_USERNAME/TF_PASSWORD")
-                return "Logged in with the supplied credentials; session saved."
-            print("A browser window has opened. Please log in to TestFarm...")
-            self._page.wait_for_function(
-                "() => !document.querySelector('#testfarmLogin')"
-                " && !document.querySelector('input#password')",
-                timeout=LOGIN_WAIT_TIMEOUT)
-            return "Login detected; session saved to the browser profile."
+            if self.s.headed and not (user and password):
+                print("A browser window has opened. Please log in to TestFarm...")
+                self._page.wait_for_function(
+                    "() => !document.querySelector('#testfarmLogin')"
+                    " && !document.querySelector('input#password')",
+                    timeout=LOGIN_WAIT_TIMEOUT)
+                return "Login detected; session saved to the browser profile."
+
+            try:
+                user = user or input("TestFarm username: ").strip()
+                password = password or getpass.getpass("TestFarm password: ")
+            except (EOFError, OSError) as exc:
+                raise NotAuthenticated(
+                    "interactive login requires a terminal; run `uv run tf-agent login` "
+                    "from an interactive terminal") from exc
+            if not user or not password:
+                raise NotAuthenticated("TestFarm username and password are required")
+
+            self._submit_credentials(user, password)
+            self._page.goto(self.s.base_url + "/", wait_until="domcontentloaded",
+                            timeout=NAV_TIMEOUT)
+            if self._is_login_page():
+                raise NotAuthenticated("TestFarm login failed; check the supplied credentials")
+            return "Logged in; session saved to the browser profile."
         finally:
             self.close()
 

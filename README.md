@@ -27,16 +27,13 @@ For Linux Remote-SSH, tcsh, and the full VS Code workspace setup, see the [works
 
 The tool uses your own TestFarm login. The session is saved in `chrome_profile/` inside the project folder.
 
-Remote machines usually have no display, so log in with credentials (tcsh):
+From an interactive terminal in the repository root, log in with a hidden terminal password prompt:
 
 ```tcsh
-setenv TF_USERNAME <your-username>
-stty -echo ; echo -n "TestFarm password: " ; setenv TF_PASSWORD "$<" ; stty echo ; echo
 uv run tf-agent login
-unsetenv TF_PASSWORD
 ```
 
-If you have a display, you can log in through a browser window instead with `uv run tf-agent login --headed`.
+The CLI checks the saved browser session first. If you are not logged in, it prompts for your username and password, hides password input, and completes login in a headless browser. Credentials are used for that login and are not written to environment variables or files. If the remote host has a graphical display and you prefer to log in manually in a browser, use `uv run tf-agent login --headed` instead. For scheduled automation, credentials can still be supplied through the environment variables listed in [Configuration](#configuration).
 
 > **Never share or commit `chrome_profile/`.** It contains your logged-in session.
 
