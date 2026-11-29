@@ -1,12 +1,13 @@
 # tf-agent: TestFarm status agent for EPOSTESTS
 
-`tf-agent` reads TestFarm (`http://testfarm-ncy.pdgm.com`) and reports the status of **EPOSTESTS-#** tests: their latest result, run history, when failures started, flakiness, the failing step, the error log and crash call stacks. It can also list every test in a group (`tests_group`, for example `Tomography_A`) with its latest status.
+`tf-agent` reads TestFarm (`http://testfarm-ncy.pdgm.com`) and reports the status of **EPOSTESTS-#** tests: their latest result, run history, when failures started, flakiness, the failing step, the error log and crash call stacks. It can also list tests in a group (`tests_group`, for example `Tomography_A`), compare latest and previous results across groups, and export normalized run data for scheduled reporting.
 
-The project has two parts:
-- **A command-line tool**, `tf-agent`. It is a Python 3.12 package managed with [uv](https://docs.astral.sh/uv/).
-- **A Copilot custom agent**, `testfarm` ([.github/agents/testfarm.agent.md](.github/agents/testfarm.agent.md)). You ask it questions in Copilot Chat and it runs the tool and explains the results.
+The repository includes:
+- **Command-line tools:** `tf-agent` for TestFarm reporting and `tf-reference` for guarded EPOS reference-file operations. The package requires Python 3.12+ and uses [uv](https://docs.astral.sh/uv/) for dependency management.
+- **Copilot customization:** the `testfarm` agent ([.github/agents/testfarm.agent.md](.github/agents/testfarm.agent.md)) runs the reporting CLI, and six skills cover matrix comparison/validation, pencil and volume/gather comparison, pencil renames, and reference management.
+- **VS Code workspace integration:** Azure DevOps MCP configuration for work-item and query tools, plus terminal command approval settings.
 
-Only `EPOSTESTS-<number>` IDs are supported. Other prefixes, such as `SKUATESTS-...`, are rejected with exit code 2.
+`tf-agent` supports only `EPOSTESTS-<number>` IDs. Other prefixes, such as `SKUATESTS-...`, are rejected with exit code 2.
 
 ## Setup (one time)
 
@@ -19,6 +20,8 @@ uv run playwright install chromium   # browser used to keep the TestFarm login s
 ```
 
 If Python 3.12 isn't found, run `uv python install 3.12`.
+
+For Linux Remote-SSH, tcsh, and the full VS Code workspace setup, see the [workspace onboarding guide](training/vscode-workspace-onboarding.md).
 
 ### Log in to TestFarm
 
@@ -49,6 +52,8 @@ If you have a display, you can log in through a browser window instead with `uv 
 
 [.vscode/settings.json](.vscode/settings.json) auto-approves commands that start with `uv run tf-agent`, so the agent runs them without asking each time. If you are still prompted, copy the `chat.tools.terminal.autoApprove` entry into your user settings.
 
+The workspace also configures Azure DevOps MCP work-item and query tools in [.vscode/mcp.json](.vscode/mcp.json). The `testfarm` agent can use these for Azure DevOps lookups; Test Plans tools are not configured. Domain-specific workflows are available under [.github/skills/](.github/skills/).
+
 ## Command reference
 
 ```
@@ -57,11 +62,11 @@ uv run tf-agent <command> [options]
 
 | Command | What it does |
 |---|---|
-| `login` | Logs in and saves the session to `chrome_profile/` |
+| `login` | Logs in and saves the session to `chrome_profile/`; use `--headed` to open a browser window |
 | `status EPOSTESTS-<n>` | Overall verdict and flakiness, plus the latest run on each machine. For failing runs it adds the failing step, an error excerpt and the call stack |
 | `history EPOSTESTS-<n>` | Run timeline (`--limit N`, `--failures-only`, `--platform TEXT`) |
 | `onset EPOSTESTS-<n>` | Failure streaks, to tell whether the test is blinking or has regressed. `--classify N` labels the first N failures by type |
-| `run <t_id>` / `run --task EPOSTESTS-<n>` | Details of one run: failure code, reason, step, error log, call stack |
+| `run <t_id>` / `run --task EPOSTESTS-<n>` | Details of one run: failure code, reason, step, error log, call stack. `--task` resolves the task's most recent run |
 | `group <GROUP>` | EPOSTESTS tests of a group with the latest result per platform |
 | `overview` | All EPOSTESTS tests that ran in the selected branch/window, with latest vs previous status per site/platform |
 | `powerbi` | Normalize TestFarm runs into local `runs.csv` and `status_changes.csv`, with SQLite state for repeated scheduled exports |
@@ -84,7 +89,10 @@ uv run tf-agent <command> [options]
 | `--format text\|json\|md` | `text` | Output format |
 | `--out PATH` | stdout | Write to a file, or to a directory (a file name is generated) |
 | `--branch NAME` | `trunk` | Product branch |
-| `--days N` | `90` | History window for `status` / `history` / `onset` / `overview` |
+| `--days N` | `90` | History window for `status` / `history` / `onset` / `overview` / `powerbi` |
+| `--headed` | off | Show the browser window during login |
+| `--profile-dir PATH` | `chrome_profile` | Persistent browser profile directory |
+| `--credentials-id ID` | none | Also read credentials from `<ID>_USR` / `<ID>_PSW` environment variables |
 | `--refresh` | off | Ignore the response cache |
 | `--cache-ttl SEC` | `21600` | How long responses are cached (0 = no cache) |
 | `--request-delay SEC` | `0.5` | Minimum time between TestFarm requests |
@@ -110,7 +118,7 @@ publisher. It does not submit tests, change EPOS data, or invoke a Power BI Copi
 
 ## EPOS Reference Changes
 
-`tf-reference` is a separate, guarded command for EPOS file operations. It shows a dry-run plan by default:
+`tf-reference` is a separate, guarded command for EPOS file operations. It supports `rename`, `maturity`, and `promote` (rename, then set maturity). It shows a dry-run plan by default:
 
 ```tcsh
 uv run tf-reference rename --survey Survey@giga-tlv --epos-user farmer --file-type trace --old-name "SOURCE_NAME" --new-name "TARGET_NAME"
@@ -118,18 +126,7 @@ uv run tf-reference maturity --survey Survey@giga-tlv --epos-user farmer --file-
 uv run tf-reference promote --survey Survey@giga-tlv --epos-user farmer --file-type tomo --line-id 1 --old-name "SOURCE_NAME" --new-name "TARGET_NAME"
 ```
 
-Only after reviewing the printed commands and explicitly approving the plan, rerun it with `--apply --confirm "<exact phrase printed by the dry run>"`. VS Code also requires terminal approval for `tf-reference`; it is explicitly excluded from auto-approval. `promote` renames first and sets maturity to Gold only if RenameUtil reports the expected rename success. `PNS_HOST` is derived from the survey suffix and set only for the child process. The `reference-management` Copilot skill explains how to find the test/run-specific source and reference names. Never run the TestSuite replacement wrappers directly for a manual change.
-
-## EPOS Reference Changes
-
-`tf-reference` plans EPOS file rename/maturity operations without changing data by default. It supports `rename`, `maturity`, and `promote` (rename, then set maturity). `promote` stops before maturity if RenameUtil does not confirm the rename. Use only after verifying the candidate data and getting explicit approval:
-
-```tcsh
-uv run tf-reference promote --survey EagleFord_Anat@dell2-tlv --epos-user farmer \
-   --file-type tomo --line-id 1 --old-name <candidate-name> --new-name <reference-name>
-```
-
-To apply, rerun with `--apply --confirm "<exact phrase printed by the dry run>"`. The terminal command has an explicit workspace auto-approval denial, so VS Code asks for approval too. PNS_HOST is derived from the survey suffix and set only for the child process. Do not execute TestSuite replacement wrappers directly; they may rename references and change maturity without the guarded confirmation flow.
+Only after reviewing the printed commands and explicitly approving the plan, rerun with `--apply --confirm "<exact phrase printed by the dry run>"`. VS Code also requires terminal approval for `tf-reference`; it is explicitly excluded from auto-approval. `promote` defaults to Gold maturity and proceeds to that step only if RenameUtil confirms the rename. `PNS_HOST` is derived from the survey suffix and set only for the child process. The [reference-management Copilot skill](.github/skills/reference-management/SKILL.md) explains how to identify the correct source and reference files. Never run TestSuite replacement wrappers directly for a manual change; they bypass this confirmation flow.
 
 ### Failure codes
 
@@ -185,13 +182,18 @@ Project layout:
 
 | Path | Contents |
 |---|---|
-| [src/tf_agent/cli.py](src/tf_agent/cli.py) | Command-line commands and options |
-| [src/tf_agent/client.py](src/tf_agent/client.py) | Playwright login, request spacing, response cache, TestFarm URLs |
-| [src/tf_agent/status.py](src/tf_agent/status.py) | Status, history, onset, run detail and group queries |
-| [src/tf_agent/parsing.py](src/tf_agent/parsing.py) | Reads data out of TestFarm HTML and JSON (no network) |
-| [src/tf_agent/report.py](src/tf_agent/report.py) | Text, JSON and Markdown output |
-| [src/tf_agent/ids.py](src/tf_agent/ids.py) | EPOSTESTS ID checking |
-| [reference/](reference/) | The original SKUATESTS scripts the tool was based on (not used at runtime) |
+| [src/tf_agent/cli.py](src/tf_agent/cli.py) | `tf-agent` commands, options, and report/export dispatch |
+| [src/tf_agent/reference_cli.py](src/tf_agent/reference_cli.py) | Guarded `tf-reference` plans and confirmation flow |
+| [src/tf_agent/client.py](src/tf_agent/client.py) | Playwright login, request spacing, response cache, and TestFarm URLs |
+| [src/tf_agent/status.py](src/tf_agent/status.py) | Status, history, onset, run detail, group, overview, and export queries |
+| [src/tf_agent/parsing.py](src/tf_agent/parsing.py) | Parses TestFarm HTML and JSON responses |
+| [src/tf_agent/report.py](src/tf_agent/report.py) | Text, JSON, and Markdown reports |
+| [src/tf_agent/export_model.py](src/tf_agent/export_model.py), [state.py](src/tf_agent/state.py) | Normalized export rows and SQLite state for Power BI collection |
+| [tests/](tests/) | Unit tests for parsing, reports, CLI behavior, exports, and status queries |
+| [.github/agents/](.github/agents/), [.github/skills/](.github/skills/) | Copilot TestFarm agent and domain workflows |
+| [.vscode/](.vscode/) | Azure DevOps MCP and terminal command approval settings |
+| [training/vscode-workspace-onboarding.md](training/vscode-workspace-onboarding.md) | Remote-SSH, shell, Python, and workspace setup guide |
+| [reference/](reference/) | Local original SKUATESTS scripts for reference only; gitignored and not used at runtime |
 
 ## Notes and limitations
 
@@ -199,3 +201,4 @@ Project layout:
 - **Build numbers aren't available.** EPOS run pages don't show a build line the tool can read, so `build` is usually `n/a`.
 - **Logs only for failures.** Step logs are fetched only for failing runs. A very large log shows only "This log is too big to be displayed"; download it from the run page.
 - **TestFarm page changes can break parsing.** Most data is read from the TestFarm web pages, so a change to those pages may need updates in `parsing.py`.
+- **Generated data stays local.** `output/` and `chrome_profile/` are gitignored; the latter contains the authenticated browser session. Do not commit credentials or session data.
